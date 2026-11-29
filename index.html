@@ -188,6 +188,17 @@
     .mute{right:12px; bottom:12px;}
     .d-f3{display:none;}
   }
+  .scroll-hint{
+  position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:35;
+  display:flex; align-items:center; gap:8px; pointer-events:none;
+  font-family:'Caveat',cursive; font-size:1.2rem; color:#8a6b76;
+  background:rgba(255,255,255,.88); border:1px solid #eec3cf; border-radius:999px;
+  padding:6px 18px; box-shadow:0 4px 10px rgba(0,0,0,.08);
+  }
+  .scroll-hint .arrow{animation:arrow 1.2s ease-in-out infinite;}
+  @keyframes arrow{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+  .scroll-hint[hidden]{display:none !important;}
+  @media (min-width:641px){ .scroll-hint{display:none !important;} }
 </style>
 </head>
 <body>
@@ -265,7 +276,7 @@
     </div>
   </div>
 </section>
-
+<div class="scroll-hint" id="scrollHint" hidden>листай вниз, там письмо <span class="arrow">↓</span></div>
 <button class="mute" id="muteBtn" title="звук">🔊</button>
 <audio id="player" loop preload="auto"></audio>
 
@@ -334,6 +345,9 @@ function selectTab(i, autoplay){
   } else {
     wrap.hidden = true;
   }
+  /* подсказка "листай вниз" — только там, где есть конверт */
+    $('scrollHint').hidden = !t.textKey;
+    $('screen-cel').scrollTop = 0;
 
   /* песня на повторе */
   if (player.dataset.src !== t.song){
@@ -343,7 +357,15 @@ function selectTab(i, autoplay){
 }
 
 /* конверт открывается/закрывается */
-$('envelope').onclick = ()=> $('envWrap').classList.toggle('open');
+$('envelope').onclick = ()=> {
+  $('envWrap').classList.toggle('open');
+  $('scrollHint').hidden = true;
+};
+
+$('screen-cel').addEventListener('scroll', e=>{
+  const el = e.target;
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 90) $('scrollHint').hidden = true;
+});
 
 /* кнопка-сердечко: сердечки + переход + музыка */
 $('heartBtn').onclick = e=>{
@@ -358,6 +380,7 @@ $('backBtn').onclick = ()=>{
   player.pause();
   $('screen-cel').classList.remove('active');
   $('screen-main').classList.add('active');
+  $('scrollHint').hidden = true;
 };
 
 /* звук вкл/выкл */
